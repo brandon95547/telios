@@ -12,7 +12,7 @@ const { GOALS, REMIX_DENOISE, REMIX_LEVELS, REMIX_STEPS, REMIX_STYLE, WHOLE_DENO
 const sharp = (await import('sharp')).default;
 const { traceToSvg } = await import('../src/restyle/trace-svg.ts');
 const { cleanAnswer } = await import('../src/restyle/read.ts');
-const { instructionsFor, readRemix } = await import('../src/restyle/remix.ts');
+const { askFor, instructionsFor, readRemix } = await import('../src/restyle/remix.ts');
 const { lookWords, restylePrompt } = await import('../src/restyle/prompt.ts');
 const { restyleWorkflow } = await import('../src/comfy/workflows.ts');
 
@@ -180,4 +180,10 @@ test('Remix to Image keeps its file type, and is on white unless another ground 
   assert.equal(cleanOptions({ type: 'illustration', style: REMIX_STYLE, background: 'original' }).background, 'original', 'Remix to SVG unchanged');
   assert.equal(cleanOptions({ type: 'illustration', style: 'art-deco', remixTo: 'image' }).remixTo, 'svg', 'only a remix has one');
   assert.equal(cleanOptions({ type: 'illustration', style: REMIX_STYLE, remixTo: 'nonsense' }).remixTo, 'svg');
+});
+
+test('the user\'s notes are given to the model with the picture, so the subject they name is what is described', () => {
+  assert.match(askFor('medium', 'The subject is one skateboard'), /^Describe this design\. .*"The subject is one skateboard".*that is what it is/);
+  assert.equal(askFor('medium', '  '), 'Describe this design.');
+  assert.equal(askFor('detailed'), 'Describe this design closely.');
 });

@@ -154,7 +154,7 @@ export async function drawResult(id: string, signal: AbortSignal) {
     let remix: string | undefined;
     if (remixing) {
       stage('Describing the picture');
-      remix = (await readRemix(source, signal, o.remixLevel)) ?? undefined;
+      remix = (await readRemix(source, signal, o.remixLevel, o.notes)) ?? undefined;
       if (!remix) throw new Error('Remix needs the model to describe the picture, and it could not: try again.');
     }
     const warnings: string[] = [];

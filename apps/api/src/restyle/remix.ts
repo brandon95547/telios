@@ -32,12 +32,20 @@ const MAX_LENGTH = 1600;
 /** What the model is told for a level. */
 export const instructionsFor = (level: RemixLevel) => `${ROLE}\n${FORM}\n${LEVELS[level]}`;
 
+/** What the model is asked, with the picture: the person's notes go with it, so what they say the subject is decides what it is called
+ * (a skateboard described as a car was drawn as a car, however the notes at the end of the prompt named it, 2026-12-26). */
+export function askFor(level: RemixLevel, notes?: string): string {
+  const ask = level === 'detailed' ? 'Describe this design closely.' : 'Describe this design.';
+  const said = notes?.trim();
+  return said ? `${ask} The person who chose it says: "${said}" Where they name the subject, that is what it is: call it that, and describe its parts as the parts of that thing.` : ask;
+}
+
 /** The picture described, as closely as the level asks, in one paragraph that is the remix's prompt; null when no model is set up or it
  * could not answer. */
-export function readRemix(png: Buffer, signal?: AbortSignal, level: RemixLevel = 'detailed'): Promise<string | null> {
+export function readRemix(png: Buffer, signal?: AbortSignal, level: RemixLevel = 'detailed', notes?: string): Promise<string | null> {
   return readPicture(png, {
     system: instructionsFor(level),
-    ask: level === 'detailed' ? 'Describe this design closely.' : 'Describe this design.',
+    ask: askFor(level, notes),
     max: MAX_LENGTH,
     what: 'describe the picture for a remix',
     signal,

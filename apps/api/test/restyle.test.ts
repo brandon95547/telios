@@ -103,8 +103,8 @@ test('names: a token\'s account, a zip\'s folders', () => {
 // ── Both ways to ComfyUI, against stand-ins ──
 
 let server: http.Server;
-test('six styles take a reference picture, for illustrations', () => {
-  assert.deepEqual(Object.keys(STYLE_REFERENCES).sort(), ['expressionism', 'fauvism', 'impressionism', 'neo-expressionism', 'realistic-anime', 'rococo']);
+test('seven styles take a reference picture, for illustrations', () => {
+  assert.deepEqual(Object.keys(STYLE_REFERENCES).sort(), ['book-woodblock', 'expressionism', 'fauvism', 'impressionism', 'neo-expressionism', 'realistic-anime', 'rococo']);
   assert.equal(wantsStyleReference({ type: 'illustration', style: 'fauvism' }), true);
   assert.equal(wantsStyleReference({ type: 'illustration', style: 'rococo' }), true);
   assert.equal(wantsStyleReference({ type: 'trace', style: 'realistic-anime' }), false);       // a trace is not redrawn

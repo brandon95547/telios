@@ -221,6 +221,7 @@ export const wholeAspect = (o: { ratio?: Ratio }) => RATIOS.find((r) => r.value 
  * strongly it is applied (USO's LoRA strength): 1 is ComfyUI's own template, less lets the words
  * and the original keep more of their say. From settings tried by hand on prod's FLUX.1 Dev. */
 export const STYLE_REFERENCES: Record<string, { weight: number }> = {
+  'book-woodblock': { weight: 1 },
   expressionism: { weight: 0.75 },
   fauvism: { weight: 0.5 },
   'neo-expressionism': { weight: 0.5 },
@@ -228,6 +229,11 @@ export const STYLE_REFERENCES: Record<string, { weight: number }> = {
   rococo: { weight: 1 },
   'realistic-anime': { weight: 0.75 },
 };
+/** Telios's own styles, beside Talari's (catalog.ts is written from Talari's lists): the look of the
+ * Lost Stories book pictures. */
+CATALOG.artStyles.push({ id: 'book-woodblock', label: 'Book woodblock', substyles: [],
+  words: 'traditional relief woodblock print, thick dark carved outlines, dense carved line hatching and speckled ink grain over the whole picture, rich saturated color, large figures filling the frame, stern ancient Mesopotamian faces in side profile, robes covered in bold geometric patterns' });
+
 /** The output types that use it. */
 export const STYLE_REFERENCE_TYPES: OutputType[] = ['illustration'];
 /** Whether this type and style are drawn with a reference picture. */
