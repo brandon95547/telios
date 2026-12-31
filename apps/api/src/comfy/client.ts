@@ -3,6 +3,8 @@
 // COMFYUI_URL. Either way Telios builds the workflow (workflows.ts), sends it with the pictures it
 // loads, and gets back the picture it saves; the results are kept here, never there.
 
+import http from 'node:http';
+import https from 'node:https';
 import { COMFYUI_API_TOKEN, COMFYUI_API_URL, COMFYUI_URL, FLUX } from '../config.ts';
 import { USO } from './workflows.ts';
 
@@ -41,7 +43,7 @@ export interface Comfy {
 
 export class ComfyError extends Error {}
 
-const RUN_TIMEOUT = 15 * 60_000;
+const RUN_TIMEOUT = 30 * 60_000;   // as long as the Phansora API waits on its ComfyUI
 
 /** The account a Phansora API token acts as: v1.<user>.<expiry>.<signature>. */
 export function tokenUser(token: string) {
@@ -57,6 +59,22 @@ async function failure(res: Response, what: string) {
 }
 
 // ── Through a Phansora API ──
+
+/** POST that waits as long as `signal` allows. The gateway answers only when the picture is drawn, and
+ *  fetch gives up on any answer that takes more than five minutes to start. */
+function postAndWait(url: string, headers: Record<string, string>, body: string, signal: AbortSignal) {
+  return new Promise<Response>((resolve, reject) => {
+    const send = url.startsWith('https:') ? https.request : http.request;
+    const req = send(url, { method: 'POST', headers: { ...headers, 'Content-Length': String(Buffer.byteLength(body)) }, signal }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('error', reject);
+      res.on('end', () => resolve(new Response(new Uint8Array(Buffer.concat(chunks)), { status: res.statusCode! })));
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
 
 export function gatewayClient(base: string, token: string): Comfy {
   const user = tokenUser(token);
@@ -82,12 +100,12 @@ export function gatewayClient(base: string, token: string): Comfy {
       return info;
     },
     async run(workflow, images, signal) {
-      const res = await fetch(`${url}/run`, {
-        method: 'POST',
-        headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workflow, images: Object.fromEntries(Object.entries(images).map(([k, v]) => [k, v.toString('base64')])) }),
-        signal: AbortSignal.any([signal ?? new AbortController().signal, AbortSignal.timeout(RUN_TIMEOUT)]),
-      });
+      const res = await postAndWait(
+        `${url}/run`,
+        { ...headers, 'Content-Type': 'application/json' },
+        JSON.stringify({ workflow, images: Object.fromEntries(Object.entries(images).map(([k, v]) => [k, v.toString('base64')])) }),
+        AbortSignal.any([signal ?? new AbortController().signal, AbortSignal.timeout(RUN_TIMEOUT)]),
+      );
       if (!res.ok) throw await failure(res, 'ComfyUI could not draw it');
       return Buffer.from(await res.arrayBuffer());
     },
